@@ -42,6 +42,7 @@ module APB_Slave #(
     
     reg ERR;
     reg STR;
+    reg acc_done;
     
     reg [7:0] OPCODE;
     reg [2:0] ADDR_LEN;
@@ -95,6 +96,7 @@ module APB_Slave #(
             
             ERR <= 0;
             STR <= 0;
+            acc_done <= 0;
         end
         else begin
             FIFO_WR_EN <= 0;
@@ -109,7 +111,11 @@ module APB_Slave #(
             if(BUSY) begin
                 STR <= 0;
             end
-            if(PSEL && PENABLE && !PREADY) begin
+            
+            if(!(PSEL && PENABLE)) acc_done <= 0;
+            else if(PREADY) acc_done <= 1;
+            
+            if(PSEL && PENABLE && !PREADY && !acc_done) begin
                 if(PWRITE) begin
                     if(!BUSY && !STR) begin
                         case(PADDR)
